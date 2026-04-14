@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastAPI Calculator</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="calculator-container">
+        <h1>FastAPI Calculator</h1>
+        <div class="input-group">
+            <input type="number" id="num1" placeholder="Enter first number">
+            <input type="number" id="num2" placeholder="Enter second number">
+        </div>
+        <div class="button-group">
+            <button onclick="calculate('add')">Add (+)</button>
+            <button onclick="calculate('subtract')">Subtract (-)</button>
+            <button onclick="calculate('multiply')">Multiply (*)</button>
+            <button onclick="calculate('divide')">Divide (/)</button>
+        </div>
+        <p id="result">Result: </p>
+    </div>
+
+    <script>
+        async function calculate(operation) {
+            const num1Input = document.getElementById('num1');
+            const num2Input = document.getElementById('num2');
+            const resultParagraph = document.getElementById('result');
+
+            const num1 = parseFloat(num1Input.value);
+            const num2 = parseFloat(num2Input.value);
+
+            if (isNaN(num1) || isNaN(num2)) {
+                resultParagraph.textContent = 'Result: Please enter valid numbers.';
+                resultParagraph.style.color = 'red';
+                return;
+            }
+
+            try {
+                const response = await fetch(`/${operation}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ num1, num2 })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    resultParagraph.textContent = `Result: ${data.result}`;
+                    resultParagraph.style.color = 'green';
+                } else {
+                    resultParagraph.textContent = `Error: ${data.detail || 'Something went wrong'}`;
+                    resultParagraph.style.color = 'red';
+                }
+            } catch (error) {
+                console.error('Fetch error:', error);
+                resultParagraph.textContent = 'Result: Failed to connect to server.';
+                resultParagraph.style.color = 'red';
+            }
+        }
+    </script>
+</body>
+</html>
